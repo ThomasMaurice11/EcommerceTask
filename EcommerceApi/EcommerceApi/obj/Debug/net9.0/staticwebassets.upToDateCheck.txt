@@ -1,0 +1,6 @@
+wwwroot\uploads\products\P01_laptop.jpg
+wwwroot\uploads\products\P02_smartphone.jpg
+wwwroot\uploads\products\P03_tshirt.jpg
+wwwroot\uploads\products\P04_book.jpg
+wwwroot\uploads\products\P05_coffeemaker.jpg
+wwwroot\uploads\products\P07_smartwatch.jpg

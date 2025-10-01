@@ -1,0 +1,105 @@
+<div class="product-list-container">
+  <!-- Header Section -->
+  <div class="header-section">
+    <h1>Products</h1>
+    
+    <!-- Search and Filter Controls -->
+    <div class="controls-section">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search products</mat-label>
+        <input matInput 
+               placeholder="Search by name, code, or category"
+               (input)="onSearchChange($any($event.target).value)"
+               [value]="searchTerm">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="category-field">
+        <mat-label>Category</mat-label>
+        <mat-select (selectionChange)="onCategoryChange($event.value)" [value]="selectedCategory">
+          <mat-option value="">All Categories</mat-option>
+          <mat-option *ngFor="let category of categories" [value]="category">
+            {{ category }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-stroked-button (click)="clearFilters()" class="clear-button">
+        <mat-icon>clear</mat-icon>
+        Clear Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading products...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !isLoading" class="error-container">
+    <mat-icon color="warn">error</mat-icon>
+    <p>{{ error }}</p>
+    <button mat-raised-button color="primary" (click)="loadProducts()">
+      Try Again
+    </button>
+  </div>
+
+  <!-- Products Grid -->
+  <div *ngIf="!isLoading && !error" class="products-grid">
+    <div *ngIf="filteredProducts.length === 0" class="no-products">
+      <mat-icon>inventory_2</mat-icon>
+      <h3>No products found</h3>
+      <p>Try adjusting your search or filter criteria</p>
+    </div>
+
+    <mat-card *ngFor="let product of filteredProducts" class="product-card">
+      <div class="product-image">
+        <img [src]="getImageUrl(product.imagePath)" 
+             [alt]="product.name"
+             (error)="$any($event.target).src='assets/no-image.png'">
+        <div *ngIf="product.discountRate > 0" class="discount-badge">
+          -{{ product.discountRate }}%
+        </div>
+      </div>
+
+      <mat-card-content>
+        <div class="product-header">
+          <h3 class="product-name">{{ product.name }}</h3>
+          <span class="product-code">{{ product.productCode }}</span>
+        </div>
+        
+        <p class="product-category">{{ product.category }}</p>
+        
+        <div class="price-section">
+          <span class="current-price">
+            ${{ getDiscountedPrice(product.price, product.discountRate).toFixed(2) }}
+          </span>
+          <span *ngIf="product.discountRate > 0" class="original-price">
+            ${{ product.price.toFixed(2) }}
+          </span>
+        </div>
+
+        <div class="product-details">
+          <div class="detail-item">
+            <mat-icon>inventory</mat-icon>
+            <span>Min Qty: {{ product.minimumQuantity }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-raised-button color="primary" class="view-details-button">
+          <mat-icon>visibility</mat-icon>
+          View Details
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+
+  <!-- Results Summary -->
+  <div *ngIf="!isLoading && !error && filteredProducts.length > 0" class="results-summary">
+    <p>Showing {{ filteredProducts.length }} of {{ products.length }} products</p>
+  </div>
+</div>
